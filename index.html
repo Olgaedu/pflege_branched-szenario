@@ -1,0 +1,759 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Individueller Lernweg Pflege – Branched Scenario</title>
+<style>
+:root{
+  --bg:#eef4f8;
+  --card:#ffffff;
+  --text:#1f2937;
+  --muted:#617083;
+  --blue:#2563eb;
+  --blue2:#dbeafe;
+  --green:#15803d;
+  --green2:#dcfce7;
+  --orange:#c2410c;
+  --orange2:#ffedd5;
+  --red:#b91c1c;
+  --red2:#fee2e2;
+  --line:#d7dee8;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:linear-gradient(140deg,#eef4f8,#f8fbff);
+  color:var(--text);
+}
+.wrap{max-width:980px;margin:0 auto;padding:24px}
+header{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:22px;
+  box-shadow:0 8px 24px rgba(31,41,55,.08);
+  margin-bottom:18px;
+}
+h1{margin:0 0 8px;font-size:28px}
+h2{margin:0 0 12px;font-size:23px}
+h3{margin:16px 0 8px;font-size:18px}
+p{line-height:1.55}
+.small{font-size:14px;color:var(--muted)}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:22px;
+  box-shadow:0 8px 24px rgba(31,41,55,.08);
+}
+.scene{
+  border-left:6px solid var(--blue);
+  background:var(--blue2);
+  padding:14px 16px;
+  border-radius:12px;
+  margin:12px 0 18px;
+}
+.choices{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:12px;
+  margin:18px 0;
+}
+.choice{
+  text-align:left;
+  background:#fff;
+  border:2px solid var(--line);
+  color:var(--text);
+  padding:15px;
+  border-radius:14px;
+  cursor:pointer;
+  font-size:16px;
+  min-height:92px;
+}
+.choice:hover{border-color:var(--blue);background:#f8fbff}
+.choice b{display:block;margin-bottom:6px;color:#173b89}
+button{
+  border:none;
+  background:var(--blue);
+  color:white;
+  border-radius:10px;
+  padding:10px 15px;
+  font-size:15px;
+  cursor:pointer;
+  margin:6px 6px 6px 0;
+}
+button:hover{filter:brightness(.95)}
+button.secondary{background:#64748b}
+button.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+button.green{background:var(--green)}
+button.orange{background:var(--orange)}
+.nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.hidden{display:none!important}
+.taskbox{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:16px;
+  background:#fff;
+  margin:14px 0;
+}
+.protocol{
+  background:#f9fafb;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px;
+  line-height:1.7;
+}
+select,input,textarea{
+  width:100%;
+  border:1px solid #cbd5e1;
+  border-radius:10px;
+  padding:10px;
+  font-size:16px;
+  margin:6px 0 12px;
+  background:white;
+}
+textarea{min-height:105px}
+.feedback{
+  padding:12px 14px;
+  border-radius:12px;
+  margin-top:10px;
+  display:none;
+}
+.ok{display:block;background:var(--green2);color:var(--green);border:1px solid #86efac}
+.warn{display:block;background:var(--orange2);color:var(--orange);border:1px solid #fdba74}
+.bad{display:block;background:var(--red2);color:var(--red);border:1px solid #fecaca}
+.wordbank{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.word{
+  padding:8px 10px;
+  border-radius:999px;
+  border:1px solid #cbd5e1;
+  background:#fff;
+  cursor:pointer;
+}
+.word.selected{background:#dbeafe;border-color:#2563eb}
+.word.correct{background:#dcfce7;border-color:#16a34a}
+.word.wrong{background:#fee2e2;border-color:#dc2626}
+.flipgrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:14px;
+  margin:14px 0;
+}
+.flip{
+  perspective:1000px;
+  min-height:230px;
+}
+.flip-inner{
+  position:relative;
+  width:100%;
+  min-height:230px;
+  transition:transform .6s;
+  transform-style:preserve-3d;
+  cursor:pointer;
+}
+.flip.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-front,.flip-back{
+  position:absolute;
+  inset:0;
+  backface-visibility:hidden;
+  border-radius:16px;
+  padding:18px;
+  border:1px solid var(--line);
+  box-shadow:0 4px 16px rgba(31,41,55,.08);
+}
+.flip-front{background:#f8fbff}
+.flip-back{background:#fff7ed;transform:rotateY(180deg)}
+.badge{
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:999px;
+  background:#e0e7ff;
+  color:#3730a3;
+  font-size:13px;
+  margin-bottom:8px;
+}
+.steps{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:14px 0 0;
+}
+.dot{
+  padding:6px 10px;
+  border-radius:999px;
+  background:#e5e7eb;
+  font-size:13px;
+}
+.dot.active{background:#dbeafe;color:#1d4ed8;font-weight:bold}
+.result{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:12px;
+}
+.result .taskbox{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Dein individueller Lernweg in der Pflege</h1>
+  <p>Du bist neu auf einer Pflegestation. Du entscheidest, wie du nach jeder Situation weiterlernst. Danach bearbeitest du direkt eine passende Aufgabe.</p>
+  <p class="small">Es gibt keine „falschen“ Lernwege. Die Aufgaben zeigen, welche Lernstrategie dir in welcher Situation hilft.</p>
+  <div class="steps" id="progress"></div>
+</header>
+
+<main class="card" id="app"></main>
+</div>
+
+<script>
+let current = "intro";
+let path = [];
+const parentMap={
+'s1_protocol':'s1','s1_role':'s1','s1_questions':'s1',
+'s2_select':'s2','s2_simple':'s2','s2_write':'s2',
+'s3_phrases':'s3','s3_role':'s3','s3_prepare':'s3',
+'s4_goal':'s4','s4_help':'s4','s4_mini':'s4'
+};
+let completed = {};
+let scores = {struktur:0, sprache:0, praxis:0, reflexion:0};
+
+const progressNames = {
+  intro:"Start",
+  s1:"Übergabe",
+  s2:"Dokumentation",
+  s3:"Angehörige",
+  s4:"Fehler",
+  end:"Auswertung"
+};
+
+function progress(){
+  const keys=["intro","s1","s2","s3","s4","end"];
+  document.getElementById("progress").innerHTML = keys.map(k =>
+    `<span class="dot ${k===current?'active':''}">${progressNames[k]}</span>`
+  ).join("");
+}
+
+function nav(nextLabel="Weiter", nextId=null){
+  let back = path.length ? `<button class="secondary" onclick="back()">← Zurück</button>` : "";
+  let next = nextId ? `<button class="green" onclick="go('${nextId}')">${nextLabel} →</button>` : "";
+  return `<div class="nav"><div>${back}</div><div>${next}</div></div>`;
+}
+
+function go(id){
+  path.push(current);
+  current=id;
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function jump(id){
+  current=id;
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function back(){
+  if(parentMap[current]){
+    current=parentMap[current];
+    render();
+    window.scrollTo({top:0,behavior:"smooth"});
+    return;
+  }
+  if(path.length){
+    current=path.pop();
+    render();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+}
+function addScore(type, amount=1){
+  scores[type]+=amount;
+}
+function markDone(key){
+  completed[key]=true;
+}
+
+/* ---------- tasks ---------- */
+
+function checkProtocol(){
+  let correct = ["Vitalwerte","Schmerzen","Mobilisation","Sturzrisiko","Flüssigkeit"];
+  let selected = Array.from(document.querySelectorAll(".word.selected")).map(x=>x.textContent.trim());
+  let fb = document.getElementById("fb_protocol");
+  document.querySelectorAll(".word").forEach(w=>{
+    let t=w.textContent.trim();
+    w.classList.remove("correct","wrong");
+    if(w.classList.contains("selected")){
+      w.classList.add(correct.includes(t) ? "correct":"wrong");
+    }
+  });
+  let right = selected.filter(x=>correct.includes(x)).length;
+  let wrong = selected.filter(x=>!correct.includes(x)).length;
+  if(right===5 && wrong===0){
+    fb.className="feedback ok";
+    fb.innerHTML="Gut. Du hast die zentralen Informationen für die Übergabe erkannt.";
+    addScore("struktur",2); markDone("protocol");
+  }else{
+    fb.className="feedback warn";
+    fb.innerHTML=`Du hast ${right} von 5 wichtigen Informationen gewählt. Prüfe: Welche Angaben braucht die Kollegin sofort für die nächste Schicht?`;
+  }
+}
+
+function toggleWord(el){ el.classList.toggle("selected"); }
+
+function checkSelects(group){
+  let selects = document.querySelectorAll(`[data-group='${group}']`);
+  let ok=0;
+  selects.forEach(s=>{ if(s.value===s.dataset.answer) ok++; });
+  let fb=document.getElementById("fb_"+group);
+  if(ok===selects.length){
+    fb.className="feedback ok";
+    fb.innerHTML="Alle Zuordnungen passen. Du kannst mit dem nächsten Schritt weitergehen.";
+    addScore(group==="docselect"?"struktur":"sprache",2); markDone(group);
+  }else{
+    fb.className="feedback warn";
+    fb.innerHTML=`${ok} von ${selects.length} Antworten passen. Lies die Situation noch einmal genau.`;
+  }
+}
+
+function checkText(id, minWords, type){
+  const txt=document.getElementById(id).value.trim();
+  const fb=document.getElementById("fb_"+id);
+  const words=txt.split(/\s+/).filter(Boolean).length;
+  if(words>=minWords){
+    fb.className="feedback ok";
+    fb.innerHTML="Gespeichert. Deine Antwort ist ausführlich genug für diesen Lernschritt.";
+    addScore(type,1); markDone(id);
+  }else{
+    fb.className="feedback warn";
+    fb.innerHTML=`Schreibe noch etwas genauer. Ziel: mindestens ${minWords} Wörter.`;
+  }
+}
+
+function checkChecklist(){
+  let checked = document.querySelectorAll("input[name='mini']:checked");
+  let fb=document.getElementById("fb_mini");
+  if(checked.length>=3){
+    fb.className="feedback ok";
+    fb.innerHTML="Gute Auswahl. Du hast mehrere konkrete nächste Lernschritte gewählt.";
+    addScore("praxis",2); markDone("mini");
+  } else {
+    fb.className="feedback warn";
+    fb.innerHTML="Wähle mindestens drei konkrete Schritte aus.";
+  }
+}
+
+function flip(id){
+  document.getElementById(id).classList.toggle("flipped");
+}
+
+/* ---------- screens ---------- */
+
+function intro(){
+ return `
+ <h2>Start</h2>
+ <div class="scene">
+   <b>Deine Rolle:</b> Du bist neu in der Pflege. Du hast schon eine Einführung bekommen, aber im Alltag entstehen neue Fragen. Du entscheidest selbst, welcher Lernschritt dir jetzt hilft.
+ </div>
+ <p>Das Szenario besteht aus vier Situationen:</p>
+ <ol>
+   <li>Übergabe im Team</li>
+   <li>Dokumentation</li>
+   <li>Gespräch mit Angehörigen</li>
+   <li>Unsicherheit nach einem Fehler</li>
+ </ol>
+ <button onclick="go('s1')">Szenario starten →</button>
+ `;
+}
+
+function s1(){
+ return `
+ <h2>1. Übergabe im Team</h2>
+ <div class="scene">
+   Die Frühschicht beginnt. In der Übergabe hörst du viele Informationen. Danach bist du unsicher: Was war wirklich wichtig?
+ </div>
+ <p><b>Was möchtest du jetzt üben?</b></p>
+ <div class="choices">
+   <button class="choice" onclick="jump('s1_protocol')"><b>Protokoll verstehen</b>Du liest ein Übergabeprotokoll und wählst wichtige Wörter aus.</button>
+   <button class="choice" onclick="jump('s1_role')"><b>Übergabe sprechen</b>Du übst ein Mini-Rollenspiel mit Rollenkarten.</button>
+   <button class="choice" onclick="jump('s1_questions')"><b>Gezielt nachfragen</b>Du formulierst passende Nachfragen für die Übergabe.</button>
+ </div>
+ ${nav()}
+ `;
+}
+
+function s1_protocol(){
+ const words=["Vitalwerte","Lieblingsessen","Schmerzen","Fenster","Mobilisation","Sturzrisiko","Fernsehsendung","Flüssigkeit","Zimmerfarbe","Besuchszeit"];
+ return `
+ <h2>Aufgabe: Protokoll verstehen</h2>
+ <div class="scene">
+   Du liest nach der Übergabe ein kurzes Protokoll. Wähle die fünf Wörter aus, die für die nächste Schicht besonders wichtig sind.
+ </div>
+ <div class="protocol">
+   <b>Übergabeprotokoll – Bewohnerin Frau M.</b><br>
+   Frau M. hatte in der Nacht unruhigen Schlaf. Die Vitalwerte sind stabil. Sie berichtet über leichte Schmerzen im rechten Knie. Wegen Sturzrisiko bitte beim Aufstehen begleiten. Heute Mobilisation mit Rollator im Flur. Flüssigkeit bisher nur 400 ml.
+ </div>
+ <div class="wordbank">
+   ${words.map(w=>`<span class="word" onclick="toggleWord(this)">${w}</span>`).join("")}
+ </div>
+ <button onclick="checkProtocol()">Prüfen</button>
+ <div id="fb_protocol" class="feedback"></div>
+ ${nav("Weiter zur Dokumentation","s2")}
+ `;
+}
+
+function s1_role(){
+ return `
+ <h2>Aufgabe: Übergabe sprechen</h2>
+ <div class="scene">Drehe die Rollenkarten um. Lies die Einschränkungen. Schreibe danach, was du in der Übergabe sagen würdest.</div>
+ <div class="flipgrid">
+   <div class="flip" id="flip1" onclick="flip('flip1')">
+     <div class="flip-inner">
+       <div class="flip-front"><span class="badge">Rolle A</span><h3>Neue Pflegekraft</h3><p>Klicken, um die Aufgabe zu sehen.</p></div>
+       <div class="flip-back"><h3>Beschreibung</h3><p>Du bist neu. Du willst sicher wirken, aber du hast zwei Informationen nicht verstanden.</p><p><b>Einschränkung:</b> Du darfst nicht einfach sagen: „Ich weiß nichts.“ Du musst konkret nachfragen.</p></div>
+     </div>
+   </div>
+   <div class="flip" id="flip2" onclick="flip('flip2')">
+     <div class="flip-inner">
+       <div class="flip-front"><span class="badge">Rolle B</span><h3>Kollegin</h3><p>Klicken, um die Aufgabe zu sehen.</p></div>
+       <div class="flip-back"><h3>Beschreibung</h3><p>Die Kollegin hat wenig Zeit. Sie antwortet kurz, aber freundlich.</p><p><b>Einschränkung:</b> Sie erklärt nur, wenn du gezielt fragst.</p></div>
+     </div>
+   </div>
+ </div>
+ <div class="taskbox">
+   <p><b>Schreibaufgabe:</b> Formuliere 3–5 Sätze für die neue Pflegekraft.</p>
+   <textarea id="roletext" placeholder="Beispiel: Ich möchte kurz nachfragen: ..."></textarea>
+   <button onclick="checkText('roletext',25,'sprache')">Speichern</button>
+   <div id="fb_roletext" class="feedback"></div>
+ </div>
+ ${nav("Weiter zur Dokumentation","s2")}
+ `;
+}
+
+function s1_questions(){
+ return `
+ <h2>Aufgabe: Gezielt nachfragen</h2>
+ <div class="scene">Du hast in der Übergabe drei Informationen nicht genau verstanden. Welche Nachfrage passt?</div>
+ <div class="taskbox">
+   <label>1. Du verstehst nicht, ob Frau M. alleine aufstehen darf.</label>
+   <select data-group="questions" data-answer="begleitung">
+    <option value="">Bitte auswählen</option>
+    <option value="essen">Was möchte Frau M. essen?</option>
+    <option value="begleitung">Soll Frau M. beim Aufstehen begleitet werden?</option>
+    <option value="dienst">Wann ist Dienstschluss?</option>
+   </select>
+   <label>2. Du verstehst nicht, wie viel Frau M. getrunken hat.</label>
+   <select data-group="questions" data-answer="trinken">
+    <option value="">Bitte auswählen</option>
+    <option value="trinken">Wie viel hat Frau M. bisher getrunken?</option>
+    <option value="familie">Kommt heute die Familie?</option>
+    <option value="zimmer">Ist das Zimmer sauber?</option>
+   </select>
+   <label>3. Du verstehst nicht, ob Schmerzen gemeldet wurden.</label>
+   <select data-group="questions" data-answer="schmerzen">
+    <option value="">Bitte auswählen</option>
+    <option value="schmerzen">Hat Frau M. Schmerzen angegeben?</option>
+    <option value="kaffee">Trinkt Frau M. Kaffee?</option>
+    <option value="tv">Was schaut Frau M. gern im Fernsehen?</option>
+   </select>
+   <button onclick="checkSelects('questions')">Prüfen</button>
+   <div id="fb_questions" class="feedback"></div>
+ </div>
+ ${nav("Weiter zur Dokumentation","s2")}
+ `;
+}
+
+function s2(){
+ return `
+ <h2>2. Dokumentation</h2>
+ <div class="scene">
+   Nach der Versorgung sollst du dokumentieren. Du weißt: Die Dokumentation muss kurz, klar und sachlich sein.
+ </div>
+ <p><b>Was brauchst du jetzt?</b></p>
+ <div class="choices">
+   <button class="choice" onclick="jump('s2_select')"><b>Mustertext ordnen</b>Du wählst passende Formulierungen für eine Pflegedokumentation.</button>
+   <button class="choice" onclick="jump('s2_simple')"><b>Einfach erklären lassen</b>Du wandelst Fachsprache in einfache Arbeitsschritte um.</button>
+   <button class="choice" onclick="jump('s2_write')"><b>Selbst dokumentieren</b>Du schreibst einen kurzen Eintrag und prüfst ihn mit einer Checkliste.</button>
+ </div>
+ ${nav()}
+ `;
+}
+
+function s2_select(){
+ return `
+ <h2>Aufgabe: Mustertext ordnen</h2>
+ <div class="scene">Wähle die sachlich passende Formulierung für die Dokumentation.</div>
+ <div class="taskbox">
+   <label>1. Frau M. hat wenig getrunken.</label>
+   <select data-group="docselect" data-answer="sachlich1">
+    <option value="">Bitte auswählen</option>
+    <option value="sachlich1">Frau M. trank bis 10:00 Uhr ca. 400 ml Wasser.</option>
+    <option value="wertend1">Frau M. war heute wieder schwierig beim Trinken.</option>
+    <option value="privat1">Frau M. mag Wasser wahrscheinlich nicht.</option>
+   </select>
+   <label>2. Frau M. hatte Schmerzen.</label>
+   <select data-group="docselect" data-answer="sachlich2">
+    <option value="">Bitte auswählen</option>
+    <option value="privat2">Frau M. übertreibt vielleicht.</option>
+    <option value="sachlich2">Frau M. berichtet über leichte Schmerzen im rechten Knie.</option>
+    <option value="unklar2">Irgendetwas war mit dem Knie.</option>
+   </select>
+   <label>3. Frau M. braucht Hilfe beim Aufstehen.</label>
+   <select data-group="docselect" data-answer="sachlich3">
+    <option value="">Bitte auswählen</option>
+    <option value="sachlich3">Aufstehen nur mit Begleitung wegen Sturzrisiko.</option>
+    <option value="wertend3">Frau M. ist zu unsicher.</option>
+    <option value="privat3">Man muss immer aufpassen.</option>
+   </select>
+   <button onclick="checkSelects('docselect')">Prüfen</button>
+   <div id="fb_docselect" class="feedback"></div>
+ </div>
+ ${nav("Weiter zu Angehörigen","s3")}
+ `;
+}
+
+function s2_simple(){
+ return `
+ <h2>Aufgabe: Fachsprache vereinfachen</h2>
+ <div class="scene">Du bekommst einen Fachsatz. Wähle die einfache Erklärung.</div>
+ <div class="taskbox">
+   <label>„Mobilisation mit Rollator unter Aufsicht.“</label>
+   <select data-group="simple" data-answer="mob">
+    <option value="">Bitte auswählen</option>
+    <option value="mob">Frau M. geht mit dem Rollator. Eine Pflegekraft bleibt dabei.</option>
+    <option value="bad">Frau M. soll heute nicht aufstehen.</option>
+    <option value="bad2">Frau M. braucht ein neues Zimmer.</option>
+   </select>
+   <label>„Flüssigkeitszufuhr beobachten.“</label>
+   <select data-group="simple" data-answer="fluid">
+    <option value="">Bitte auswählen</option>
+    <option value="fluid">Achten, wie viel Frau M. trinkt.</option>
+    <option value="bad">Frau M. soll nichts trinken.</option>
+    <option value="bad2">Frau M. bekommt heute Besuch.</option>
+   </select>
+   <button onclick="checkSelects('simple')">Prüfen</button>
+   <div id="fb_simple" class="feedback"></div>
+ </div>
+ ${nav("Weiter zu Angehörigen","s3")}
+ `;
+}
+
+function s2_write(){
+ return `
+ <h2>Aufgabe: Selbst dokumentieren</h2>
+ <div class="scene">Schreibe einen kurzen Dokumentationseintrag. Nutze nur beobachtbare Informationen.</div>
+ <div class="protocol">
+   Situation: Frau M. ging um 9:30 Uhr mit dem Rollator 10 Meter im Flur. Sie brauchte Begleitung. Danach sagte sie: „Mein Knie tut ein bisschen weh.“ Sie trank ein Glas Wasser.
+ </div>
+ <textarea id="doctext" placeholder="Dokumentation: ..."></textarea>
+ <button onclick="checkText('doctext',22,'struktur')">Speichern</button>
+ <div id="fb_doctext" class="feedback"></div>
+ ${nav("Weiter zu Angehörigen","s3")}
+ `;
+}
+
+function s3(){
+ return `
+ <h2>3. Gespräch mit Angehörigen</h2>
+ <div class="scene">
+   Die Tochter von Frau M. ruft an. Sie ist besorgt und fragt, warum ihre Mutter beim Aufstehen begleitet werden muss.
+ </div>
+ <p><b>Wie möchtest du das üben?</b></p>
+ <div class="choices">
+   <button class="choice" onclick="jump('s3_phrases')"><b>Redemittel wählen</b>Du wählst passende Sätze für ein ruhiges Gespräch.</button>
+   <button class="choice" onclick="jump('s3_role')"><b>Rollenspiel mit Einschränkungen</b>Du drehst Rollenkarten um und schreibst einen Dialog.</button>
+   <button class="choice" onclick="jump('s3_prepare')"><b>Gespräch vorbereiten</b>Du planst, was du sagen darfst und was nicht.</button>
+ </div>
+ ${nav()}
+ `;
+}
+
+function s3_phrases(){
+ return `
+ <h2>Aufgabe: Redemittel wählen</h2>
+ <div class="scene">Welche Sätze passen zu einem professionellen Gespräch mit Angehörigen?</div>
+ <div class="taskbox">
+   <label>1. Die Angehörige ist besorgt.</label>
+   <select data-group="phrases" data-answer="ruhig">
+    <option value="">Bitte auswählen</option>
+    <option value="ruhig">Ich verstehe, dass Sie sich Sorgen machen.</option>
+    <option value="hart">Das ist nicht Ihr Problem.</option>
+    <option value="unklar">Keine Ahnung, ich bin neu.</option>
+   </select>
+   <label>2. Du erklärst die Begleitung.</label>
+   <select data-group="phrases" data-answer="klar">
+    <option value="">Bitte auswählen</option>
+    <option value="klar">Ihre Mutter wird begleitet, damit sie sicher aufstehen kann.</option>
+    <option value="angst">Ihre Mutter kann gar nichts mehr allein.</option>
+    <option value="privat">Das entscheidet meine Kollegin immer so.</option>
+   </select>
+   <label>3. Du bist unsicher bei Details.</label>
+   <select data-group="phrases" data-answer="weiter">
+    <option value="">Bitte auswählen</option>
+    <option value="weiter">Ich kläre das mit der zuständigen Pflegekraft und melde mich zurück.</option>
+    <option value="raten">Ich denke, es ist vielleicht nicht so wichtig.</option>
+    <option value="abwehren">Rufen Sie bitte nicht mehr an.</option>
+   </select>
+   <button onclick="checkSelects('phrases')">Prüfen</button>
+   <div id="fb_phrases" class="feedback"></div>
+ </div>
+ ${nav("Weiter zur Fehlersituation","s4")}
+ `;
+}
+
+function s3_role(){
+ return `
+ <h2>Aufgabe: Rollenspiel Angehörigengespräch</h2>
+ <div class="scene">Drehe die Rollenkarten um. Beachte die Einschränkungen und schreibe danach einen kurzen Dialog.</div>
+ <div class="flipgrid">
+   <div class="flip" id="flip3" onclick="flip('flip3')">
+     <div class="flip-inner">
+       <div class="flip-front"><span class="badge">Rolle A</span><h3>Neue Pflegekraft</h3><p>Klicken, um die Rollenbeschreibung zu sehen.</p></div>
+       <div class="flip-back"><h3>Beschreibung</h3><p>Du möchtest beruhigen und sachlich erklären.</p><p><b>Einschränkung:</b> Du darfst keine Diagnose stellen und keine privaten Bewertungen geben.</p></div>
+     </div>
+   </div>
+   <div class="flip" id="flip4" onclick="flip('flip4')">
+     <div class="flip-inner">
+       <div class="flip-front"><span class="badge">Rolle B</span><h3>Tochter</h3><p>Klicken, um die Rollenbeschreibung zu sehen.</p></div>
+       <div class="flip-back"><h3>Beschreibung</h3><p>Du bist besorgt. Du willst wissen, ob deine Mutter noch selbstständig ist.</p><p><b>Einschränkung:</b> Du fragst zweimal nach, weil du genaue Informationen möchtest.</p></div>
+     </div>
+   </div>
+ </div>
+ <textarea id="dialogtext" placeholder="Tochter: ...&#10;Pflegekraft: ..."></textarea>
+ <button onclick="checkText('dialogtext',35,'sprache')">Speichern</button>
+ <div id="fb_dialogtext" class="feedback"></div>
+ ${nav("Weiter zur Fehlersituation","s4")}
+ `;
+}
+
+function s3_prepare(){
+ return `
+ <h2>Aufgabe: Gespräch vorbereiten</h2>
+ <div class="scene">Sortiere: Was darfst du sagen? Was solltest du vermeiden?</div>
+ <div class="taskbox">
+   <label>„Ich erkläre nur, was ich sicher weiß.“</label>
+   <select data-group="prepare" data-answer="gut">
+    <option value="">Bitte auswählen</option><option value="gut">passend</option><option value="schlecht">vermeiden</option>
+   </select>
+   <label>„Ich sage der Tochter meine private Meinung über Frau M.“</label>
+   <select data-group="prepare" data-answer="schlecht">
+    <option value="">Bitte auswählen</option><option value="gut">passend</option><option value="schlecht">vermeiden</option>
+   </select>
+   <label>„Ich hole Hilfe, wenn ich etwas nicht weiß.“</label>
+   <select data-group="prepare" data-answer="gut">
+    <option value="">Bitte auswählen</option><option value="gut">passend</option><option value="schlecht">vermeiden</option>
+   </select>
+   <button onclick="checkSelects('prepare')">Prüfen</button>
+   <div id="fb_prepare" class="feedback"></div>
+ </div>
+ ${nav("Weiter zur Fehlersituation","s4")}
+ `;
+}
+
+function s4(){
+ return `
+ <h2>4. Unsicherheit nach einem Fehler</h2>
+ <div class="scene">
+   Am Nachmittag merkst du: Du hast eine Information zu spät weitergegeben. Es ist nichts Schlimmes passiert, aber du bist unsicher.
+ </div>
+ <p><b>Was ist jetzt dein nächster Lernschritt?</b></p>
+ <div class="choices">
+   <button class="choice" onclick="jump('s4_goal')"><b>Lernziel formulieren</b>Du formulierst ein konkretes Ziel für die nächste Schicht.</button>
+   <button class="choice" onclick="jump('s4_help')"><b>Hilfe holen</b>Du übst, wie du professionell um Unterstützung bittest.</button>
+   <button class="choice" onclick="jump('s4_mini')"><b>Mini-Übung machen</b>Du wählst kleine Schritte für mehr Sicherheit.</button>
+ </div>
+ ${nav()}
+ `;
+}
+
+function s4_goal(){
+ return `
+ <h2>Aufgabe: Lernziel formulieren</h2>
+ <div class="scene">Ein gutes Lernziel ist konkret und überprüfbar.</div>
+ <p>Schreibe ein Lernziel für morgen. Nutze diese Struktur:</p>
+ <div class="protocol">Morgen achte ich besonders auf … Ich überprüfe das, indem ich … Wenn ich unsicher bin, …</div>
+ <textarea id="goaltext"></textarea>
+ <button onclick="checkText('goaltext',25,'reflexion')">Speichern</button>
+ <div id="fb_goaltext" class="feedback"></div>
+ ${nav("Zur Auswertung","end")}
+ `;
+}
+
+function s4_help(){
+ return `
+ <h2>Aufgabe: Hilfe holen</h2>
+ <div class="scene">Wähle eine professionelle Bitte um Unterstützung.</div>
+ <div class="taskbox">
+   <label>Du möchtest eine Kollegin um Hilfe bitten.</label>
+   <select data-group="help" data-answer="professionell">
+    <option value="">Bitte auswählen</option>
+    <option value="professionell">Kannst du bitte kurz mit mir prüfen, ob ich die Information richtig weitergegeben habe?</option>
+    <option value="schlecht">Ich kann das alles nicht. Mach du das bitte.</option>
+    <option value="unklar">Irgendwas war falsch, aber egal.</option>
+   </select>
+   <label>Du möchtest aus dem Fehler lernen.</label>
+   <select data-group="help" data-answer="lernen">
+    <option value="">Bitte auswählen</option>
+    <option value="lernen">Was soll ich beim nächsten Mal zuerst weitergeben?</option>
+    <option value="abwehr">Das war nicht meine Schuld.</option>
+    <option value="privat">Die Übergabe war sowieso schlecht.</option>
+   </select>
+   <button onclick="checkSelects('help')">Prüfen</button>
+   <div id="fb_help" class="feedback"></div>
+ </div>
+ ${nav("Zur Auswertung","end")}
+ `;
+}
+
+function s4_mini(){
+ return `
+ <h2>Aufgabe: Mini-Übung für mehr Sicherheit</h2>
+ <div class="scene">Wähle mindestens drei kleine Schritte, die du in der nächsten Schicht wirklich machen kannst.</div>
+ <div class="taskbox">
+   <label><input type="checkbox" name="mini"> Vor der Übergabe drei wichtige Punkte notieren</label><br>
+   <label><input type="checkbox" name="mini"> Bei Unsicherheit sofort nachfragen</label><br>
+   <label><input type="checkbox" name="mini"> Nach der Übergabe zwei Minuten kontrollieren: Was muss ich zuerst tun?</label><br>
+   <label><input type="checkbox" name="mini"> Schwierige Wörter sammeln</label><br>
+   <label><input type="checkbox" name="mini"> Nichts sagen, damit niemand den Fehler merkt</label><br>
+   <button onclick="checkChecklist()">Prüfen</button>
+   <div id="fb_mini" class="feedback"></div>
+ </div>
+ ${nav("Zur Auswertung","end")}
+ `;
+}
+
+function end(){
+ let maxType = Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+ const labels = {
+   struktur:"Struktur-Lernweg",
+   sprache:"Kommunikations-Lernweg",
+   praxis:"Praxis-Lernweg",
+   reflexion:"Reflexions-Lernweg"
+ };
+ return `
+ <h2>Auswertung: Dein Lernweg</h2>
+ <div class="scene">
+   Dein stärkster Lernweg in dieser Runde: <b>${labels[maxType]}</b>
+ </div>
+ <div class="result">
+  <div class="taskbox"><h3>Struktur</h3><p>Punkte: ${scores.struktur}</p><p>Du lernst gern mit Protokollen, Mustern und klaren Kriterien.</p></div>
+  <div class="taskbox"><h3>Kommunikation</h3><p>Punkte: ${scores.sprache}</p><p>Du lernst gern durch Rollenspiele, Redemittel und Dialoge.</p></div>
+  <div class="taskbox"><h3>Praxis</h3><p>Punkte: ${scores.praxis}</p><p>Du lernst gern durch kleine konkrete Handlungsschritte.</p></div>
+  <div class="taskbox"><h3>Reflexion</h3><p>Punkte: ${scores.reflexion}</p><p>Du lernst gern durch Ziele, Rückblick und bewusste Verbesserung.</p></div>
+ </div>
+ <h3>Nächster Schritt</h3>
+ <p>Gehe zurück und probiere in einer Situation einen anderen Lernweg aus. Vergleiche: Welche Aufgabe hat dir mehr geholfen?</p>
+ <button onclick="path=[]; scores={struktur:0,sprache:0,praxis:0,reflexion:0}; jump('intro')">Neu starten</button>
+ ${nav()}
+ `;
+}
+
+const screens={intro,s1,s1_protocol,s1_role,s1_questions,s2,s2_select,s2_simple,s2_write,s3,s3_phrases,s3_role,s3_prepare,s4,s4_goal,s4_help,s4_mini,end};
+
+function render(){
+  progress();
+  document.getElementById("app").innerHTML = screens[current]();
+}
+render();
+</script>
+</body>
+</html>
